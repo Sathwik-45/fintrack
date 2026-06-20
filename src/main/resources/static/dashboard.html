@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#059669">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FinTrack Dashboard</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+
+</head>
+
+<body class="bg-slate-100 min-h-screen">
+
+<div class="max-w-7xl mx-auto px-6 py-10">
+
+    <!-- Header -->
+
+    <div class="flex justify-between items-center mb-10">
+
+        <div>
+
+            <h1
+                id="welcomeTitle"
+                class="text-4xl font-extrabold text-red-600"
+            >
+                FinTrack
+            </h1>
+
+            <p class="text-slate-500 mt-1">
+                Smart Expense Management
+            </p>
+
+        </div>
+
+        <button
+            onclick="logout()"
+            class="bg-white border border-slate-300 text-slate-700 px-5 py-2 rounded-xl shadow-sm hover:shadow-md hover:bg-slate-50 transition-all duration-300"
+        >
+            Logout
+        </button>
+
+    </div>
+
+    <!-- Summary Card -->
+
+    <div class="grid md:grid-cols-3 gap-6 mb-8">
+
+        <div class="bg-white p-6 rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300">
+
+            <p class="text-slate-500 mb-2">
+                Total Expenses
+            </p>
+
+            <h1
+                id="totalExpense"
+                class="text-4xl font-bold text-emerald-600"
+            >
+                ₹0
+            </h1>
+
+        </div>
+
+    </div>
+
+    <!-- Add Expense -->
+
+    <div class="bg-white p-8 rounded-2xl shadow-lg border border-slate-200 mb-8">
+
+        <h2 class="text-2xl font-bold text-slate-800 mb-5">
+            Add Expense
+        </h2>
+
+        <div class="grid md:grid-cols-4 gap-4">
+
+            <input
+                id="title"
+                type="text"
+                placeholder="Expense Title"
+                class="border border-slate-300 p-3 rounded-xl focus:ring-2 focus:ring-emerald-400 outline-none"
+            >
+
+            <input
+                id="amount"
+                type="number"
+                placeholder="Amount"
+                class="border border-slate-300 p-3 rounded-xl focus:ring-2 focus:ring-emerald-400 outline-none"
+            >
+
+            <input
+                id="category"
+                type="text"
+                placeholder="Category"
+                class="border border-slate-300 p-3 rounded-xl focus:ring-2 focus:ring-emerald-400 outline-none"
+            >
+
+            <input
+                id="date"
+                type="date"
+                class="border border-slate-300 p-3 rounded-xl focus:ring-2 focus:ring-emerald-400 outline-none"
+            >
+
+        </div>
+
+        <button
+            onclick="addExpense()"
+            class="mt-5 bg-emerald-600 text-white px-6 py-3 rounded-xl shadow hover:bg-emerald-700 hover:scale-105 transition-all duration-300"
+        >
+            Add Expense
+        </button>
+
+    </div>
+
+    <!-- Expense List -->
+
+    <div
+        id="expenseList"
+        class="grid gap-4"
+    >
+    </div>
+
+</div>
+
+<script>
+
+const API_URL =
+"http://localhost:8080/api/expenses";
+
+const token =
+localStorage.getItem("token");
+
+if(!token)
+{
+    window.location.href =
+        "login.html";
+}
+
+function showUserName() {
+
+    try {
+
+        const payload =
+            JSON.parse(
+                atob(
+                    token.split(".")[1]
+                )
+            );
+
+        const email =
+            payload.sub;
+
+        const name =
+            email.split("@")[0];
+
+        document.getElementById(
+            "welcomeTitle"
+        ).innerText =
+            `${name}'s FinTrack`;
+
+    }
+    catch(error) {
+
+        console.error(error);
+    }
+}
+
+async function loadExpenses() {
+
+    const response =
+        await fetch(API_URL, {
+
+            headers: {
+
+                Authorization:
+                "Bearer " + token
+            }
+        });
+
+    if(!response.ok)
+    {
+        alert("Unauthorized");
+
+        window.location.href =
+            "login.html";
+
+        return;
+    }
+
+    const expenses =
+        await response.json();
+
+    let total = 0;
+
+    let html = "";
+
+    expenses.forEach(expense => {
+
+        total += expense.amount;
+
+        html += `
+        <div class="bg-white p-5 rounded-2xl shadow-md hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex justify-between items-center border border-slate-100">
+
+            <div>
+
+                <h3 class="font-semibold text-xl text-slate-800">
+                    ${expense.title}
+                </h3>
+
+                <p class="text-emerald-600 font-bold mt-1">
+                    ₹ ${expense.amount}
+                </p>
+
+                <p class="text-slate-500">
+                    ${expense.category}
+                </p>
+
+                <p class="text-slate-400 text-sm">
+                    ${expense.date}
+                </p>
+
+            </div>
+
+            <button
+                onclick="deleteExpense(${expense.id})"
+                class="bg-red-50 text-red-600 border border-red-200 px-4 py-2 rounded-xl hover:bg-red-600 hover:text-white transition-all duration-300"
+            >
+                Delete
+            </button>
+
+        </div>
+        `;
+    });
+
+    document.getElementById(
+        "expenseList"
+    ).innerHTML = html;
+
+    document.getElementById(
+        "totalExpense"
+    ).innerText =
+        "₹" + total;
+}
+
+async function addExpense() {
+
+    const expense = {
+
+        title:
+        document.getElementById("title").value,
+
+        amount:
+        parseFloat(
+            document.getElementById("amount").value
+        ),
+
+        category:
+        document.getElementById("category").value,
+
+        date:
+        document.getElementById("date").value
+    };
+
+    await fetch(API_URL, {
+
+        method:"POST",
+
+        headers:{
+            "Content-Type":"application/json",
+            Authorization:"Bearer " + token
+        },
+
+        body:
+        JSON.stringify(expense)
+    });
+
+    document.getElementById("title").value = "";
+    document.getElementById("amount").value = "";
+    document.getElementById("category").value = "";
+    document.getElementById("date").value = "";
+
+    loadExpenses();
+}
+
+async function deleteExpense(id) {
+
+    await fetch(
+        `${API_URL}/${id}`,
+        {
+            method:"DELETE",
+
+            headers: {
+
+                Authorization:
+                "Bearer " + token
+            }
+        }
+    );
+
+    loadExpenses();
+}
+
+function logout() {
+
+    localStorage.removeItem(
+        "token"
+    );
+
+    window.location.href =
+        "login.html";
+}
+
+showUserName();
+loadExpenses();
+
+</script>
+
+</body>
+</html>
