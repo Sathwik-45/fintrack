@@ -23,6 +23,12 @@ public class JwtFilter extends OncePerRequestFilter {
         @Autowired
         private CustomUserDetailsService customUserDetailsService;
 
+        // Skip JWT filtering for CORS preflight requests
+        @Override
+        protected boolean shouldNotFilter(HttpServletRequest request) {
+                return "OPTIONS".equalsIgnoreCase(request.getMethod());
+        }
+
         @Override
         protected void doFilterInternal(
                         HttpServletRequest request,
@@ -35,8 +41,7 @@ public class JwtFilter extends OncePerRequestFilter {
 
                 System.out.println("HEADER = " + authHeader);
 
-                if (authHeader != null &&
-                                authHeader.startsWith("Bearer ")) {
+                if (authHeader != null && authHeader.startsWith("Bearer ")) {
 
                         String token = authHeader.substring(7);
 
@@ -48,8 +53,7 @@ public class JwtFilter extends OncePerRequestFilter {
 
                                 System.out.println("EMAIL = " + email);
 
-                                UserDetails userDetails = customUserDetailsService
-                                                .loadUserByUsername(email);
+                                UserDetails userDetails = customUserDetailsService.loadUserByUsername(email);
 
                                 UsernamePasswordAuthenticationToken auth = new UsernamePasswordAuthenticationToken(
                                                 userDetails,
@@ -61,14 +65,12 @@ public class JwtFilter extends OncePerRequestFilter {
                                                 .setAuthentication(auth);
 
                                 System.out.println("AUTHENTICATION SET");
-                        } else {
 
+                        } else {
                                 System.out.println("TOKEN INVALID");
                         }
                 }
 
-                filterChain.doFilter(
-                                request,
-                                response);
+                filterChain.doFilter(request, response);
         }
 }
