@@ -1,127 +1,144 @@
 
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#059669">
+
     <link rel="manifest" href="/manifest.json">
 
     <title>FinTrack Login</title>
+
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
 
 <body class="bg-slate-100 min-h-screen flex justify-center items-center px-4">
 
-<div class="bg-white w-full max-w-md p-10 rounded-3xl shadow-xl border border-slate-200">
+    <div class="bg-white w-full max-w-md p-10 rounded-3xl shadow-xl border border-slate-200">
 
-    <div class="text-center mb-8">
-        <h1 class="text-4xl font-bold text-slate-800">FinTrack</h1>
-        <p class="text-slate-500 mt-2">Welcome Back</p>
-    </div>
-
-    <div class="space-y-4">
-        <div>
-            <label class="block text-sm font-medium text-slate-700 mb-2">
-                Email Address
-            </label>
-
-            <input
-                id="email"
-                type="email"
-                placeholder="Enter your email"
-                class="w-full border border-slate-300 p-3 rounded-xl outline-none"
-            >
+        <div class="text-center mb-8">
+            <h1 class="text-4xl font-bold text-slate-800">FinTrack</h1>
+            <p class="text-slate-500 mt-2">Welcome Back</p>
         </div>
 
-        <div>
-            <label class="block text-sm font-medium text-slate-700 mb-2">
-                Password
-            </label>
+        <div class="space-y-4">
 
-            <input
-                id="password"
-                type="password"
-                placeholder="Enter your password"
-                class="w-full border border-slate-300 p-3 rounded-xl outline-none"
-            >
+            <div>
+                <label class="block text-sm font-medium text-slate-700 mb-2">
+                    Email Address
+                </label>
+
+                <input
+                    id="email"
+                    type="email"
+                    placeholder="Enter your email"
+                    class="w-full border border-slate-300 p-3 rounded-xl outline-none"
+                >
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-slate-700 mb-2">
+                    Password
+                </label>
+
+                <input
+                    id="password"
+                    type="password"
+                    placeholder="Enter your password"
+                    class="w-full border border-slate-300 p-3 rounded-xl outline-none"
+                >
+            </div>
+
         </div>
+
+        <button
+            onclick="login()"
+            class="w-full mt-6 bg-emerald-600 text-white py-3 rounded-xl hover:bg-emerald-700"
+        >
+            Sign In
+        </button>
+
+        <div class="text-center mt-6">
+            <span class="text-slate-500">Don't have an account?</span>
+
+            <a href="register.html" class="text-emerald-600 font-semibold ml-1">
+                Register
+            </a>
+        </div>
+
     </div>
 
-    <button
-        onclick="login()"
-        class="w-full mt-6 bg-emerald-600 text-white py-3 rounded-xl hover:bg-emerald-700"
-    >
-        Sign In
-    </button>
+    <script>
 
-    <div class="text-center mt-6">
-        <span class="text-slate-500">Don't have an account?</span>
+        // Backend API URL - same Render domain
+        const API_URL = "/api/auth/login";
 
-        <a href="register.html" class="text-emerald-600 font-semibold ml-1">
-            Register
-        </a>
-    </div>
+        // Check existing login
+        const existingToken = localStorage.getItem("token");
 
-</div>
-
-<script>
-
-const API_URL =
-"https://fintrack-6413.onrender.com/api/auth/login";
-
-// Check existing login
-const existingToken = localStorage.getItem("token");
-
-if(existingToken) {
-    window.location.replace("dashboard.html");
-}
-
-// Login function
-async function login() {
-
-    const email = document.getElementById("email").value.trim();
-    const password = document.getElementById("password").value;
-
-    if(!email || !password) {
-        alert("Please enter email and password");
-        return;
-    }
-
-    const loginData = {
-        email: email,
-        password: password
-    };
-
-    try {
-
-        const response = await fetch(API_URL, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify(loginData)
-        });
-
-        if(!response.ok) {
-            alert("Invalid Email or Password");
-            return;
+        if (existingToken) {
+            window.location.replace("dashboard.html");
         }
 
-        const token = await response.text();
+        // Login function
+        async function login() {
 
-        localStorage.setItem("token", token.trim());
+            const email = document.getElementById("email").value.trim();
+            const password = document.getElementById("password").value;
 
-        window.location.replace("dashboard.html");
+            if (!email || !password) {
+                alert("Please enter email and password");
+                return;
+            }
 
-    }
-    catch(error) {
-        console.error(error);
-        alert("Unable to connect to server. Please try again.");
-    }
-}
+            const loginData = {
+                email: email,
+                password: password
+            };
 
-</script>
+            try {
+
+                const response = await fetch(API_URL, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(loginData)
+                });
+
+                if (!response.ok) {
+
+                    const errorMessage = await response.text();
+
+                    console.error("Login failed:", response.status, errorMessage);
+
+                    alert("Invalid Email or Password");
+                    return;
+                }
+
+                const token = await response.text();
+
+                if (!token || !token.trim()) {
+                    alert("Login failed. Server returned an empty token.");
+                    return;
+                }
+
+                localStorage.setItem("token", token.trim());
+
+                window.location.replace("dashboard.html");
+
+            } catch (error) {
+
+                console.error("Login error:", error);
+
+                alert("Unable to connect to server. Please try again.");
+
+            }
+        }
+
+    </script>
 
 </body>
 </html>

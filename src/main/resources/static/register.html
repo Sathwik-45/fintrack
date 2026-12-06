@@ -1,135 +1,156 @@
-<!DOCTYPE html>
 
+<!DOCTYPE html>
 <html lang="en">
+
 <head>
     <link rel="manifest" href="/manifest.json">
-<meta name="theme-color" content="#059669">
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>FinTrack Register</title>
+    <meta name="theme-color" content="#059669">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<script src="https://cdn.tailwindcss.com"></script>
+    <title>FinTrack Register</title>
 
+    <script src="https://cdn.tailwindcss.com"></script>
 </head>
 
 <body class="bg-slate-100 min-h-screen flex justify-center items-center px-4">
 
-<div class="bg-white w-full max-w-md p-10 rounded-3xl shadow-xl border border-slate-200">
+    <div class="bg-white w-full max-w-md p-10 rounded-3xl shadow-xl border border-slate-200">
 
-<div class="text-center mb-8">
+        <div class="text-center mb-8">
+            <h1 class="text-4xl font-bold text-slate-800">
+                FinTrack
+            </h1>
 
-    <h1 class="text-4xl font-bold text-slate-800">
-        FinTrack
-    </h1>
+            <p class="text-slate-500 mt-2">
+                Create your account
+            </p>
+        </div>
 
-    <p class="text-slate-500 mt-2">
-        Create your account
-    </p>
+        <div class="space-y-4">
 
-</div>
+            <input
+                id="name"
+                type="text"
+                placeholder="Full Name"
+                class="w-full border border-slate-300 p-3 rounded-xl focus:ring-2 focus:ring-emerald-400 focus:border-emerald-400 outline-none transition-all"
+            >
 
-<div class="space-y-4">
+            <input
+                id="email"
+                type="email"
+                placeholder="Email Address"
+                class="w-full border border-slate-300 p-3 rounded-xl focus:ring-2 focus:ring-emerald-400 focus:border-emerald-400 outline-none transition-all"
+            >
 
-    <input
-        id="name"
-        type="text"
-        placeholder="Full Name"
-        class="w-full border border-slate-300 p-3 rounded-xl focus:ring-2 focus:ring-emerald-400 focus:border-emerald-400 outline-none transition-all"
-    >
+            <input
+                id="password"
+                type="password"
+                placeholder="Password"
+                class="w-full border border-slate-300 p-3 rounded-xl focus:ring-2 focus:ring-emerald-400 focus:border-emerald-400 outline-none transition-all"
+            >
 
-    <input
-        id="email"
-        type="email"
-        placeholder="Email Address"
-        class="w-full border border-slate-300 p-3 rounded-xl focus:ring-2 focus:ring-emerald-400 focus:border-emerald-400 outline-none transition-all"
-    >
+        </div>
 
-    <input
-        id="password"
-        type="password"
-        placeholder="Password"
-        class="w-full border border-slate-300 p-3 rounded-xl focus:ring-2 focus:ring-emerald-400 focus:border-emerald-400 outline-none transition-all"
-    >
+        <button
+            id="registerBtn"
+            onclick="register()"
+            class="w-full mt-6 bg-emerald-600 text-white py-3 rounded-xl shadow hover:bg-emerald-700 hover:scale-[1.02] transition-all duration-300"
+        >
+            Create Account
+        </button>
 
-</div>
+        <div class="text-center mt-6">
 
-<button
-    onclick="register()"
-    class="w-full mt-6 bg-emerald-600 text-white py-3 rounded-xl shadow hover:bg-emerald-700 hover:scale-[1.02] transition-all duration-300"
->
-    Create Account
-</button>
+            <span class="text-slate-500">
+                Already have an account?
+            </span>
 
-<div class="text-center mt-6">
+            <a
+                href="login.html"
+                class="text-emerald-600 font-semibold hover:text-emerald-700 ml-1"
+            >
+                Login
+            </a>
 
-    <span class="text-slate-500">
-        Already have an account?
-    </span>
+        </div>
 
-    <a
-        href="login.html"
-        class="text-emerald-600 font-semibold hover:text-emerald-700 ml-1"
-    >
-        Login
-    </a>
+    </div>
 
-</div>
+    <script>
 
+        // Backend API URL
+        const API_URL = "/api/auth/register";
 
-</div>
+        async function register() {
 
-<script>
+            const name = document.getElementById("name").value.trim();
+            const email = document.getElementById("email").value.trim();
+            const password = document.getElementById("password").value;
 
-const API_URL =
-"/api/auth/register";
+            const registerBtn = document.getElementById("registerBtn");
 
-async function register() {
+            // Validate inputs
+            if (!name || !email || !password) {
+                alert("Please fill in all fields");
+                return;
+            }
 
-    const data = {
+            const data = {
+                name: name,
+                email: email,
+                password: password
+            };
 
-        name:
-        document.getElementById("name").value,
+            try {
 
-        email:
-        document.getElementById("email").value,
+                registerBtn.disabled = true;
+                registerBtn.innerText = "Creating Account...";
 
-        password:
-        document.getElementById("password").value
-    };
+                const response = await fetch(API_URL, {
 
-    try {
+                    method: "POST",
 
-        const response =
-            await fetch(API_URL, {
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
 
-                method:"POST",
+                    body: JSON.stringify(data)
 
-                headers:{
-                    "Content-Type":"application/json"
-                },
+                });
 
-                body:JSON.stringify(data)
-            });
+                const result = await response.text();
 
-        const result =
-            await response.text();
+                if (!response.ok) {
 
-        alert(result);
+                    console.error("Registration failed:", response.status, result);
 
-        window.location.href =
-            "login.html";
+                    alert(result || "Registration failed. Please try again.");
 
-    }
-    catch(error) {
+                    return;
+                }
 
-        console.error(error);
+                alert(result || "Registration successful!");
 
-        alert("Registration Failed");
+                window.location.href = "login.html";
 
-    }
-}
+            }
+            catch (error) {
 
-</script>
+                console.error("Registration error:", error);
+
+                alert("Unable to connect to server. Please try again.");
+
+            }
+            finally {
+
+                registerBtn.disabled = false;
+                registerBtn.innerText = "Create Account";
+
+            }
+        }
+
+    </script>
 
 </body>
 </html>
